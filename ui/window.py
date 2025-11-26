@@ -130,33 +130,65 @@ class BisectionApp:
         left = margin
         right = 700 - margin
 
-        # Evitar división entre cero si a = b
+        # Evitar división entre cero
         if abs(b - a) < 1e-14:
             b = a + 1e-14
 
         def scale(x):
             return left + (x - a) / (b - a) * (right - left)
 
-        # Línea del intervalo
-        self.canvas.create_line(left, 150, right, 150, width=3)
+        # Coordenada vertical base
+        y = 160
 
-        # ---- Punto a ----
+        # ------------------ SOMBREADO DIDÁCTICO ------------------
+        # Detectar si se descartó la mitad izquierda o derecha:
+        # Si c se convirtió en el nuevo b → descartamos la derecha
+        # Si c se convirtió en el nuevo a → descartamos la izquierda
+        # Lo sabemos comparando el c actual con el intervalo original
+
+        old_a = self.current_a if self.current_a is not None else a
+        old_b = self.current_b if self.current_b is not None else b
+
+        # Sombreado: izquierda o derecha según reduccion
+        if abs(a - old_a) < abs(b - old_b):
+            # Se descartó lado DERECHO → sombrear (c, b_old)
+            shade_left = scale(c)
+            shade_right = scale(old_b)
+        else:
+            # Se descartó lado IZQUIERDO → sombrear (a_old, c)
+            shade_left = scale(old_a)
+            shade_right = scale(c)
+
+        # Dibujar sombra (rectángulo semitransparente)
+        self.canvas.create_rectangle(
+            shade_left, y-20, shade_right, y+20,
+            fill="gray70", stipple="gray50", width=0
+        )
+
+        # ------------------ LÍNEA BASE ------------------
+        self.canvas.create_line(left, y, right, y, width=4, fill="black")
+
+        # ----- Estilo de puntos -----
+        radius = 10
+        bold_font = ("Arial", 12, "bold")
+
+        # ------------------ PUNTO a ------------------
         x_a = scale(a)
-        self.canvas.create_line(x_a, 140, x_a, 160, fill="blue", width=3)
-        self.canvas.create_text(x_a, 170, text=f"a={a:.4f}", fill="blue")
+        self.canvas.create_oval(x_a-radius, y-radius, x_a+radius, y+radius,
+                                fill="#0077ff", outline="black", width=2)
+        self.canvas.create_line(x_a, y, x_a, y-40, dash=(4,2), fill="#0077ff", width=2)
+        self.canvas.create_text(x_a, y-55, text=f"a = {a:.6f}", fill="#0044aa", font=bold_font)
 
-        # ---- Punto b ----
+        # ------------------ PUNTO b ------------------
         x_b = scale(b)
-        self.canvas.create_line(x_b, 140, x_b, 160, fill="red", width=3)
-        self.canvas.create_text(x_b, 170, text=f"b={b:.4f}", fill="red")
+        self.canvas.create_oval(x_b-radius, y-radius, x_b+radius, y+radius,
+                                fill="#ff4444", outline="black", width=2)
+        self.canvas.create_line(x_b, y, x_b, y-40, dash=(4,2), fill="#ff4444", width=2)
+        self.canvas.create_text(x_b, y-55, text=f"b = {b:.6f}", fill="#aa0000", font=bold_font)
 
-        # ---- Punto c (punto medio) ----
+        # ------------------ PUNTO c (medio) ------------------
         x_c = scale(c)
-
-        # Dibujar círculo para que siempre se vea
-        r = 6
-        self.canvas.create_oval(x_c-r, 150-r, x_c+r, 150+r, fill="green", outline="black")
-
-        # Etiqueta clara arriba
-        self.canvas.create_text(x_c, 120, text=f"c={c:.6f}", fill="green", font=("Arial", 10, "bold"))
-
+        self.canvas.create_oval(x_c-radius, y-radius, x_c+radius, y+radius,
+                                fill="#00cc66", outline="black", width=2)
+        self.canvas.create_line(x_c, y, x_c, y+40, dash=(3,2), fill="#00aa55", width=2)
+        self.canvas.create_text(x_c, y+55, text=f"c = {c:.6f}", fill="#008833", font=bold_font)
