@@ -51,6 +51,9 @@ def bisection_until_precision(func_str, a, b, epsilon):
             "a": a,
             "b": b,
             "c": c,
+            "fa": fa,
+            "fb": fb,
+            "fc": fc,
             "interval_length": abs(b - a)
         })
 
